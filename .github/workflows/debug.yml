@@ -1,0 +1,17 @@
+name: debug-real-extension
+on: workflow_dispatch
+jobs:
+  debug:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - name: Diagnose rounds 3 and 4, desktop and phone
+        run: |
+          for r in 3 4; do for p in desktop phone; do
+            sudo -E env "PATH=$PATH" PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" CBE_REAL_EXTENSION=1 node tests/debug-real.mjs $r $p 1 || true
+          done; done
+          sudo -E env "PATH=$PATH" PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" CBE_REAL_EXTENSION=1 node tests/debug-real.mjs -1 phone 1 || true
