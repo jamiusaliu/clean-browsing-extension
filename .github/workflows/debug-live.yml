@@ -1,0 +1,12 @@
+name: debug-live-site
+on: workflow_dispatch
+jobs:
+  debug:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: CBE_REAL_EXTENSION=1 node tests/debug-live.mjs 0,2,3,4 30

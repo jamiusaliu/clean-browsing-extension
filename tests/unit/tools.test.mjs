@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { buildVariant, loadRounds } from '../lib/variant.mjs';
 import { loadVariantParts } from '../lib/launch.mjs';
 import { summarise, toMarkdown } from '../lib/report.mjs';
-import { isAllowedHost, isPlayerHost, treeUsage } from '../lib/measure.mjs';
+import { isAllowedHost, isPlayerHost, treeUsage, blockedFailure } from '../lib/measure.mjs';
 
 test('rounds are numbered, unique and the last one is the full extension', () => {
   const r = loadRounds();
@@ -58,4 +58,12 @@ test('report sums rounds and writes a table row per run', () => {
   const md = toMarkdown(rows, { title: 'T', seconds: 5 });
   assert.match(md, /^# T/);
   assert.equal(md.split('\n').filter((l) => /^\| [01] \| desktop/.test(l)).length, 3);
+});
+
+test('requests stopped by the rules or the policy header count as blocked, other failures do not', () => {
+  assert.ok(blockedFailure('net::ERR_BLOCKED_BY_CLIENT'));
+  assert.ok(blockedFailure('net::ERR_BLOCKED_BY_CSP'));
+  assert.ok(blockedFailure('csp'));
+  assert.ok(!blockedFailure('net::ERR_CONNECTION_REFUSED'));
+  assert.ok(!blockedFailure(undefined));
 });

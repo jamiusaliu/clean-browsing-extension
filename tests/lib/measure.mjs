@@ -55,6 +55,9 @@ export function treeUsage(marker) {
 }
 
 // ---- the run
+// A request stopped by the extension's rules or by the policy header it adds never reaches
+// the network. Chrome reports both as failures; neither is counted as a request.
+export const blockedFailure = (t) => /ERR_BLOCKED_BY_(CLIENT|CSP)|blockedbyclient|\bcsp\b/i.test(t || '');
 const within = (p, ms, fallback) => Promise.race([p.catch(() => fallback), new Promise((r) => setTimeout(() => r(fallback), ms))]);
 const dbg = (...a) => { if (process.env.CBE_DEBUG) console.error('[measure]', ...a); };
 export async function measurePage({ context, stats, url, marker, durationMs = 20000, clickAfterMs = 5000, maxClicks = 10, isBlockedFailure }) {
@@ -63,7 +66,7 @@ export async function measurePage({ context, stats, url, marker, durationMs = 20
     clicksToPlay: null, videoPlayed: false, cpuSeconds: 0, memoryMB: 0, peakMemoryMB: 0, jsHeapMB: 0,
     adHosts: {}, popupUrls: [] };
   const onMain = (req) => { try { return req.frame().page() === page; } catch (_) { return false; } };
-  const blockedErr = isBlockedFailure || ((t) => /ERR_BLOCKED_BY_CLIENT|blockedbyclient/i.test(t || ''));
+  const blockedErr = isBlockedFailure || blockedFailure;
   const done = new Set();
   const settle = (req, failedText) => {
     if (done.has(req) || !onMain(req)) return;

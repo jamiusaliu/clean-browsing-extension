@@ -132,7 +132,12 @@
     }
   };
 
-  const sweep = () => { try { cleanFrames(); cleanTraps(); addFullscreenButtons(); } catch (_) {} };
+  let sweeps = 0;
+  const sweep = () => {
+    try { cleanFrames(); cleanTraps(); addFullscreenButtons(); } catch (_) {}
+    sweeps++;
+    if (sweeps % 20 === 0 && document.documentElement) document.documentElement.setAttribute('data-cbe-sweeps', String(sweeps));
+  };
 
   // At click time, remove anything trap-like under the pointer before the page sees the click.
   window.addEventListener('pointerdown', (e) => {
