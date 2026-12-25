@@ -104,6 +104,14 @@ Taps on the player can open ad tabs. The test closes each one at once and only r
 address. The server picker reads the site's server menu; if a server isn't found it is listed
 as skipped.
 
+## Locked-frame web app (`webapp/index.html`)
+
+A page for a phone's home screen that shows an allowed site (`luciferdonghua.in`,
+`donghuastream.org`) inside a sandboxed frame. The site can run its scripts and play video, but
+it can't open new tabs or move the page somewhere else. It stops pop-ups, not the ads loading
+inside. Open it as `index.html?u=<page address>`. It is not published anywhere yet. Its test is
+`node tests/run-locked.mjs <url>`; results are in `results/locked-2026-12-25.md`.
+
 ## Results
 
 See `results/`. `fixture-rounds.md` is the round-by-round table; live results land there too
