@@ -1,0 +1,17 @@
+{
+  "name": "clean-browsing-extension",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Chrome MV3 extension that stops hidden site copies, ad scripts, pop-up tabs and tap traps on heavy streaming sites, with tests that measure the effect.",
+  "scripts": {
+    "build:rules": "node extension/rules/build-rules.mjs",
+    "test:unit": "node --test --test-concurrency=1 tests/unit/*.test.mjs",
+    "test:fixture": "node tests/run-fixture.mjs",
+    "test:live": "node tests/run-live.mjs",
+    "test": "npm run test:unit && npm run test:fixture -- --rounds 0,4 --seconds 15"
+  },
+  "devDependencies": {
+    "playwright": "1.57.0"
+  }
+}

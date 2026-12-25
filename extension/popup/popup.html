@@ -1,0 +1,17 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  body { font: 13px system-ui, sans-serif; width: 260px; margin: 12px; color: #111; }
+  h1 { font-size: 15px; margin: 0 0 8px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  td { padding: 3px 0; border-bottom: 1px solid #eee; }
+  td:last-child { text-align: right; font-weight: 600; }
+  label { display: flex; gap: 6px; align-items: center; }
+  .muted { color: #666; font-size: 12px; }
+</style>
+<h1>Clean Browsing</h1>
+<label><input type="checkbox" id="on" checked> Blocking on</label>
+<p class="muted" id="site"></p>
+<table id="tbl"></table>
+<p class="muted">Turning blocking off stops the network rules. Reload the page after changing it.</p>
+<script src="popup.js"></script>

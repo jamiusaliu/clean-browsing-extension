@@ -1,0 +1,93 @@
+import { test, before } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { evaluate } from '../lib/dnr.mjs';
+import { CFG } from '../lib/measure.mjs';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
+const ext = join(root, 'extension');
+const load = (n) => JSON.parse(readFileSync(join(ext, 'rules', n + '.json'), 'utf8'));
+let manifest; let all;
+before(() => {
+  execFileSync('node', [join(ext, 'rules/build-rules.mjs')]);
+  manifest = JSON.parse(readFileSync(join(ext, 'manifest.json'), 'utf8'));
+  all = manifest.declarative_net_request.rule_resources.flatMap((r) => load(r.id));
+});
+const site = 'https://luciferdonghua.in/the-demon-hunter-season-3-episode-43-109-lucifer-donghua/';
+const v = (url, type, initiator = site) => evaluate(all, { url, type, initiator }).action;
+
+test('every rule id is unique and every rule has an action and condition', () => {
+  const ids = all.map((r) => r.id);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const r of all) { assert.ok(r.action && r.action.type); assert.ok(r.condition); assert.ok(Number.isInteger(r.id) && r.id > 0); }
+});
+
+test('regex filters compile and stay under Chrome\'s 2 KB limit', () => {
+  for (const r of all.filter((x) => x.condition.regexFilter)) {
+    assert.doesNotThrow(() => new RegExp(r.condition.regexFilter));
+    assert.ok(r.condition.regexFilter.length < 2000);
+  }
+});
+
+test('known ad hosts are blocked from anywhere, also as a page redirect', () => {
+  for (const u of ['https://21wiz.com/s.js', 'https://code.21wiz.com/v', 'https://cp.parentcomae.com/x.js', 'https://code.moviead55.ru/a', 'https://d1pk6uu6wqrpce.cloudfront.net/m.js', 'https://coinprediction.ai/']) {
+    assert.equal(v(u, 'script', 'https://anything.com/'), 'block', u);
+  }
+  assert.equal(v('https://21wiz.com/pop', 'main_frame', ''), 'block');
+});
+
+test('the site\'s fake .html pages are blocked as frames, but the episode page is not', () => {
+  assert.equal(v('https://luciferdonghua.in/bitcoin-price-prediction-2025.html', 'sub_frame'), 'block');
+  assert.equal(v('https://www.luciferdonghua.in/x.htm?d=2', 'sub_frame'), 'block');
+  assert.equal(v(site, 'sub_frame'), 'allow');
+  assert.equal(v(site, 'main_frame', ''), 'allow');
+  assert.equal(v('https://luciferdonghua.in/page.html', 'main_frame', ''), 'allow', 'opening such a page yourself still works');
+});
+
+test('allowlist: unknown hosts are blocked on the site, players and CDNs are not', () => {
+  assert.equal(v('https://xk7q2rot.top/r.js', 'script'), 'block');
+  assert.equal(v('https://brand-new-ad-domain.xyz/a', 'xmlhttprequest'), 'block');
+  assert.equal(v('https://random.example/f', 'sub_frame'), 'block');
+  assert.equal(v('https://geo.dailymotion.com/player.html', 'sub_frame'), 'allow');
+  assert.equal(v('https://yurn.online/e/1', 'sub_frame'), 'allow');
+  assert.equal(v('https://cdnjs.cloudflare.com/jquery.js', 'script'), 'allow');
+  assert.equal(v('https://i0.wp.com/pic.jpg', 'image'), 'allow');
+  assert.equal(v('https://some-image-host.com/pic.jpg', 'image'), 'allow', 'pictures are not touched by the allowlist');
+});
+
+test('the allowlist leaves other websites alone', () => {
+  assert.equal(v('https://xk7q2rot.top/r.js', 'script', 'https://news.example.com/'), 'allow');
+});
+
+test('the site\'s pages get a strict policy header', () => {
+  const r = evaluate(all, { url: site, type: 'main_frame', initiator: '' });
+  const csp = r.headers.flatMap((h) => h.responseHeaders).find((h) => h.header === 'content-security-policy');
+  assert.ok(csp, 'policy header added');
+  assert.match(csp.value, /worker-src 'none'/);
+  assert.match(csp.value, /object-src 'none'/);
+  assert.doesNotMatch(csp.value, /unsafe-eval/, 'no eval: packed ad loaders and WebAssembly stay off');
+  for (const d of CFG.PLAYERS) assert.ok(csp.value.includes(d), d + ' allowed in the policy');
+  assert.equal(evaluate(all, { url: 'https://yurn.online/e/1', type: 'main_frame', initiator: '' }).headers.length, 0, 'players get no policy header');
+});
+
+test('manifest: rule files, scripts and matches are all present and consistent', () => {
+  for (const r of manifest.declarative_net_request.rule_resources) assert.ok(existsSync(join(ext, r.path)), r.path);
+  for (const cs of manifest.content_scripts) {
+    for (const f of [...(cs.js || []), ...(cs.css || [])]) assert.ok(existsSync(join(ext, f)), f);
+    assert.equal(cs.js[0], 'src/config.js', 'config loads first');
+    for (const d of [...CFG.SITES, ...CFG.PLAYERS]) assert.ok(cs.matches.some((m) => m.includes(d)), d + ' in matches');
+    assert.equal(cs.all_frames, true);
+    assert.equal(cs.run_at, 'document_start');
+  }
+  assert.equal(manifest.content_scripts.find((c) => c.js.includes('src/guard-main.js')).world, 'MAIN');
+  assert.ok(existsSync(join(ext, manifest.background.service_worker)));
+  assert.ok(existsSync(join(ext, manifest.action.default_popup)));
+  assert.equal(manifest.manifest_version, 3);
+});
+
+test('every site and player is on the allowlist', () => {
+  for (const d of [...CFG.SITES, ...CFG.PLAYERS]) assert.ok(CFG.ALLOWED.includes(d), d);
+});

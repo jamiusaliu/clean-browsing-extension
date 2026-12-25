@@ -1,0 +1,56 @@
+[
+  {
+    "round": -1,
+    "name": "Reference: the player alone, no site around it",
+    "extension": false,
+    "reference": true
+  },
+  {
+    "round": 0,
+    "name": "No extension (baseline)",
+    "extension": false
+  },
+  {
+    "round": 1,
+    "name": "Short block list from the first test",
+    "extension": true,
+    "rulesets": [
+      "block_known"
+    ],
+    "scripts": false
+  },
+  {
+    "round": 2,
+    "name": "+ block hidden site copies and allowlist",
+    "extension": true,
+    "rulesets": [
+      "block_known",
+      "self_frames",
+      "allowlist_site"
+    ],
+    "scripts": false
+  },
+  {
+    "round": 3,
+    "name": "+ pop-up guard and tap-layer cleaner",
+    "extension": true,
+    "rulesets": [
+      "block_known",
+      "self_frames",
+      "allowlist_site"
+    ],
+    "scripts": true
+  },
+  {
+    "round": 4,
+    "name": "+ strict policy header (full extension)",
+    "extension": true,
+    "rulesets": [
+      "block_known",
+      "self_frames",
+      "allowlist_site",
+      "csp_site"
+    ],
+    "scripts": true
+  }
+]

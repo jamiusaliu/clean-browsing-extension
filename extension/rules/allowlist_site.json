@@ -1,0 +1,51 @@
+[
+  {
+    "id": 200,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "initiatorDomains": [
+        "luciferdonghua.in",
+        "misterdonghua.com"
+      ],
+      "excludedRequestDomains": [
+        "luciferdonghua.in",
+        "misterdonghua.com",
+        "dailymotion.com",
+        "dmcdn.net",
+        "dmxleo.com",
+        "rumble.com",
+        "1a-1791.com",
+        "ok.ru",
+        "mycdn.me",
+        "vkuser.net",
+        "yurn.online",
+        "luplaylu.com",
+        "archive.org",
+        "fonts.googleapis.com",
+        "fonts.gstatic.com",
+        "cdnjs.cloudflare.com",
+        "cdn.jsdelivr.net",
+        "ajax.googleapis.com",
+        "code.jquery.com",
+        "wp.com",
+        "gravatar.com"
+      ],
+      "resourceTypes": [
+        "script",
+        "sub_frame",
+        "xmlhttprequest",
+        "ping",
+        "websocket",
+        "webtransport",
+        "webbundle",
+        "object",
+        "media",
+        "csp_report",
+        "other"
+      ]
+    }
+  }
+]

@@ -1,0 +1,52 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      live:
+        description: "Also measure the real site (opens it from GitHub's servers)"
+        type: boolean
+        default: false
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build:rules && git diff --exit-code extension/rules
+      - run: npm run test:unit
+
+  fixture:
+    # The real extension, loaded in Chromium, against the local copy of the site.
+    runs-on: ubuntu-latest
+    needs: unit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      # The local copy listens on port 443, which needs root.
+      - run: sudo -E env "PATH=$PATH" PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" CBE_REAL_EXTENSION=1 node tests/run-fixture.mjs --seconds 15 --out fixture-ci
+      - uses: actions/upload-artifact@v4
+        with: { name: fixture-results, path: results/fixture-ci-* }
+
+  live:
+    if: github.event_name == 'workflow_dispatch' && inputs.live
+    runs-on: ubuntu-latest
+    needs: unit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: CBE_REAL_EXTENSION=1 node tests/run-live.mjs --seconds 60
+      - uses: actions/upload-artifact@v4
+        with: { name: live-results, path: results/live-* }

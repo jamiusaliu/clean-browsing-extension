@@ -1,0 +1,5 @@
+/* Blanks the CSS value the site hides its phone-only ad loader in, so the loader exits. */
+:root, html { --mov: none !important; }
+/* Invisible frames used as click traps and hidden copies of the site. */
+iframe[style*="opacity: 0"], iframe[style*="opacity:0"],
+iframe[src*="prediction"][src$=".html"] { display: none !important; }

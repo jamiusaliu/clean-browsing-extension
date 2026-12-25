@@ -1,0 +1,15 @@
+[
+  {
+    "id": 100,
+    "priority": 2,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "regexFilter": "^https?://([a-z0-9-]+\\.)*(luciferdonghua\\.in|misterdonghua\\.com)/[^?#]*\\.html?([?#].*)?$",
+      "resourceTypes": [
+        "sub_frame"
+      ]
+    }
+  }
+]

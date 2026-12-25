@@ -1,0 +1,46 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "requestDomains": [
+        "21wiz.com",
+        "moviead55.ru",
+        "parentcomae.com",
+        "openfpcdn.io",
+        "trafficstars.com",
+        "tsyndicate.com",
+        "d1pk6uu6wqrpce.cloudfront.net",
+        "coinprediction.ai",
+        "googletagmanager.com",
+        "google-analytics.com",
+        "googlesyndication.com",
+        "doubleclick.net",
+        "googleadservices.com",
+        "imasdk.googleapis.com",
+        "mc.yandex.ru",
+        "candy.ai"
+      ],
+      "resourceTypes": [
+        "main_frame",
+        "sub_frame",
+        "stylesheet",
+        "script",
+        "image",
+        "font",
+        "object",
+        "xmlhttprequest",
+        "ping",
+        "csp_report",
+        "media",
+        "websocket",
+        "webtransport",
+        "webbundle",
+        "other"
+      ]
+    }
+  }
+]
