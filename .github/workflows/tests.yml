@@ -12,7 +12,7 @@ on:
 
 jobs:
   unit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # Playwright 1.57 has no browser build for 26.04 yet
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,7 +24,7 @@ jobs:
 
   fixture:
     # The real extension, loaded in Chromium, against the local copy of the site.
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # Playwright 1.57 has no browser build for 26.04 yet
     needs: unit
     steps:
       - uses: actions/checkout@v4
@@ -39,7 +39,7 @@ jobs:
 
   live:
     if: github.event_name == 'workflow_dispatch' && inputs.live
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # Playwright 1.57 has no browser build for 26.04 yet
     needs: unit
     steps:
       - uses: actions/checkout@v4
