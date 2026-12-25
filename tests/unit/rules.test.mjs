@@ -58,6 +58,15 @@ test('allowlist: unknown hosts are blocked on the site, players and CDNs are not
   assert.equal(v('https://some-image-host.com/pic.jpg', 'image'), 'allow', 'pictures are not touched by the allowlist');
 });
 
+test('inside players: ad scripts and pixels are blocked, video data is not', () => {
+  const dm = 'https://geo.dailymotion.com/player/x.html';
+  assert.equal(v('https://player.dm-event.net/track', 'image', dm), 'block');
+  assert.equal(v('https://sync.inmobi.com/s.js', 'script', dm), 'block');
+  assert.equal(v('https://static1.dmcdn.net/player.js', 'script', dm), 'allow');
+  assert.equal(v('https://cdn-segments.example/seg1.ts', 'xmlhttprequest', dm), 'allow');
+  assert.equal(v('https://cdn-segments.example/v.mp4', 'media', 'https://yurn.online/e/1'), 'allow');
+});
+
 test('the allowlist leaves other websites alone', () => {
   assert.equal(v('https://xk7q2rot.top/r.js', 'script', 'https://news.example.com/'), 'allow');
 });

@@ -42,16 +42,20 @@ function browserTree(marker) {
   while (grew) { grew = false; for (const r of rows) if (!tree.has(r.pid) && tree.has(r.ppid)) { tree.add(r.pid); grew = true; } }
   return rows.filter((r) => tree.has(r.pid));
 }
+const procType = (pid) => {
+  try { const m = readFileSync(`/proc/${pid}/cmdline`, 'utf8').match(/--type=([a-z-]+)/); return m ? m[1] : 'browser'; } catch (_) { return 'gone'; }
+};
 export function treeUsage(marker) {
-  let cpu = 0; let pssKb = 0;
+  let cpu = 0; let pssKb = 0; const byType = {};
   for (const r of browserTree(marker)) {
     cpu += r.cpu;
+    const t = procType(r.pid); byType[t] = (byType[t] || 0) + r.cpu;
     try {
       const m = readFileSync(`/proc/${r.pid}/smaps_rollup`, 'utf8').match(/^Pss:\s+(\d+)/m);
       if (m) pssKb += Number(m[1]);
     } catch (_) {}
   }
-  return { cpu, memMB: pssKb / 1024 };
+  return { cpu, memMB: pssKb / 1024, byType };
 }
 
 // ---- the run
@@ -151,6 +155,8 @@ export async function measurePage({ context, stats, url, marker, durationMs = 20
   m.siteFlags = await within(page.evaluate(() => ({ minerWorker: window.__minerWorker, wasm: window.__wasm, phoneAd: !!window.__phoneAd })), 3000, null);
   const end = treeUsage(marker);
   m.cpuSeconds = +(end.cpu - start.cpu).toFixed(2);
+  // CPU by Chrome process type (renderer = pages, gpu-process = drawing, utility = network/audio)
+  m.cpuByProcess = Object.fromEntries(Object.entries(end.byType).map(([k, v]) => [k, +(v - ((start.byType || {})[k] || 0)).toFixed(1)]));
   m.memoryMB = +end.memMB.toFixed(0);
   m.peakMemoryMB = +Math.max(m.peakMemoryMB, end.memMB).toFixed(0);
   if (stats) m.blockedRequests = Math.max(m.blockedRequests, stats.blocked);

@@ -18,8 +18,25 @@ test('hidden, tiny and unknown frames are removed; the player frame stays', asyn
   await wait(800);
   const left = await ids(t);
   assert.ok(left.includes('pl'));
-  for (const id of ['zero', 'tiny', 'ad', 'blank', 'nested']) assert.ok(!left.includes(id), id + ' removed');
+  for (const id of ['zero', 'tiny', 'ad', 'nested']) assert.ok(!left.includes(id), id + ' removed');
+  assert.ok(left.includes('blank'), 'a visible frame with no src yet waits for its src');
+  await t.page.evaluate(() => { document.getElementById('blank').src = 'https://tsyndicate.com/later.html'; });
+  await wait(700);
+  assert.ok(!(await ids(t)).includes('blank'), 'and goes once its src is an ad host');
   assert.ok((await t.page.evaluate(() => globalThis.__CBE_COUNTS__.frame)) >= 5);
+  await t.close();
+});
+
+test('a lazy player frame with no src yet is kept, and a lazy ad frame is removed', async () => {
+  const t = await openPage({ [SITE]: page(`<div style="width:640px;height:360px"><iframe id="lazy" width="640" height="360" data-src="https://geo.dailymotion.com/player/x.html"></iframe></div>
+    <iframe id="later" width="640" height="360"></iframe>
+    <iframe id="lazyad" width="300" height="250" data-lazy-src="https://tsyndicate.com/a.html" src="about:blank"></iframe>
+    <script>setTimeout(function(){document.getElementById('later').src='https://ok.ru/videoembed/1'},600)</script>`) }, SITE);
+  await wait(1300);
+  const left = await ids(t);
+  assert.ok(left.includes('lazy'), 'lazy player kept');
+  assert.ok(left.includes('later'), 'player that gets its src later kept');
+  assert.ok(!left.includes('lazyad'), 'lazy ad frame removed');
   await t.close();
 });
 

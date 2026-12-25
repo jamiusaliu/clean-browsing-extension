@@ -47,5 +47,53 @@
         "other"
       ]
     }
+  },
+  {
+    "id": 201,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "initiatorDomains": [
+        "dailymotion.com",
+        "rumble.com",
+        "ok.ru",
+        "yurn.online",
+        "luplaylu.com"
+      ],
+      "excludedRequestDomains": [
+        "luciferdonghua.in",
+        "misterdonghua.com",
+        "dailymotion.com",
+        "dmcdn.net",
+        "dmxleo.com",
+        "rumble.com",
+        "1a-1791.com",
+        "ok.ru",
+        "mycdn.me",
+        "vkuser.net",
+        "yurn.online",
+        "luplaylu.com",
+        "archive.org",
+        "fonts.googleapis.com",
+        "fonts.gstatic.com",
+        "cdnjs.cloudflare.com",
+        "cdn.jsdelivr.net",
+        "ajax.googleapis.com",
+        "code.jquery.com",
+        "wp.com",
+        "gravatar.com"
+      ],
+      "resourceTypes": [
+        "script",
+        "sub_frame",
+        "image",
+        "ping",
+        "websocket",
+        "csp_report",
+        "other"
+      ]
+    }
   }
 ]

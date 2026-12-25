@@ -53,10 +53,15 @@
   // 1. Frames: on the site, keep only real player frames and allowlisted embeds.
   const cleanFrames = () => {
     for (const f of document.querySelectorAll('iframe, frame, object, embed')) {
-      const src = f.getAttribute('src') || f.getAttribute('data') || '';
+      // Lazy-loaded players start with no src (or a blank one) and get it later, often from
+      // data-src. A frame like that is judged by data-src, or left alone until it gets a src.
+      const lazy = f.getAttribute('data-src') || f.getAttribute('data-lazy-src') || '';
+      const raw = f.getAttribute('src') || f.getAttribute('data') || '';
+      const src = (!raw || raw === 'about:blank') && lazy ? lazy : raw;
+      const pending = !src || src === 'about:blank';
       let kill = false;
       if (onSite) {
-        kill = !allowedFrame(src) || effectiveOpacity(f) < 0.1;
+        kill = (!pending && !allowedFrame(src)) || effectiveOpacity(f) < 0.1;
         if (!kill) {
           const r = f.getBoundingClientRect();
           if (r.width <= 8 || r.height <= 8) kill = true; // 1 px frames plus their border

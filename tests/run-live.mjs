@@ -61,7 +61,7 @@ for (const round of rounds) {
       const m = await measurePage({ context: b.context, stats: b.stats, marker, url: t.url, durationMs: seconds * 1000, clickAfterMs: 8000 });
       await b.close();
       results.push({ round: round.round, roundName: round.name, profile, server: t.server, mode: b.real ? 'real extension' : 'emulated', ...m });
-      console.log(`R${round.round} ${profile} ${t.server}: req ${m.requests} ad ${m.adRequests} hidden ${m.hiddenFramesLoaded} popups ${m.popups} played ${m.videoPlayed} cpu ${m.cpuSeconds}s mem ${m.memoryMB}MB`);
+      console.log(`R${round.round} ${profile} ${t.server}: req ${m.requests} ad ${m.adRequests} hidden ${m.hiddenFramesLoaded} popups ${m.popups} played ${m.videoPlayed} cpu ${m.cpuSeconds}s ${JSON.stringify(m.cpuByProcess)} mem ${m.memoryMB}MB taps ${m.clicks} popupUrls ${JSON.stringify(m.popupUrls.slice(0, 3))} adHosts ${JSON.stringify(Object.entries(m.adHosts).sort((a, z) => z[1] - a[1]).slice(0, 6))}`);
     }
   }
 }

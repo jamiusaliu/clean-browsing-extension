@@ -49,6 +49,14 @@ const allowlist = [
     initiatorDomains: CFG.SITES,
     excludedRequestDomains: CFG.ALLOWED,
     resourceTypes: ['script', 'sub_frame', 'xmlhttprequest', 'ping', 'websocket', 'webtransport', 'webbundle', 'object', 'media', 'csp_report', 'other']
+  }),
+  // Inside the video players: their own ad and tracking calls (scripts, frames, pixels, beacons)
+  // to hosts that aren't the player or a known CDN. Video data (media and XHR) is left alone,
+  // because players stream from CDNs whose names change.
+  rule(1, { type: 'block' }, {
+    initiatorDomains: CFG.PLAYERS,
+    excludedRequestDomains: CFG.ALLOWED,
+    resourceTypes: ['script', 'sub_frame', 'image', 'ping', 'websocket', 'csp_report', 'other']
   })
 ];
 

@@ -45,7 +45,7 @@ test('host helpers', () => {
 });
 
 test('treeUsage returns zero for a browser that is not running', () => {
-  assert.deepEqual(treeUsage('no-such-marker-' + Date.now()), { cpu: 0, memMB: 0 });
+  assert.deepEqual(treeUsage('no-such-marker-' + Date.now()), { cpu: 0, memMB: 0, byType: {} });
 });
 
 test('report sums rounds and writes a table row per run', () => {
