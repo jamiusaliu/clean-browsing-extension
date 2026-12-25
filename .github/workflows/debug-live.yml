@@ -9,4 +9,4 @@ jobs:
         with: { node-version: 22 }
       - run: npm install
       - run: npx playwright install --with-deps chromium
-      - run: CBE_REAL_EXTENSION=1 node tests/debug-live.mjs 0,2,3,4 30
+      - run: CBE_REAL_EXTENSION=1 node tests/debug-draw.mjs 4 && CBE_REAL_EXTENSION=1 node tests/debug-draw.mjs 0
