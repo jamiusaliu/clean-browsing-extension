@@ -64,12 +64,14 @@ export function treeUsage(marker) {
 export const blockedFailure = (t) => /ERR_BLOCKED_BY_(CLIENT|CSP)|blockedbyclient|\bcsp\b/i.test(t || '');
 const within = (p, ms, fallback) => Promise.race([p.catch(() => fallback), new Promise((r) => setTimeout(() => r(fallback), ms))]);
 const dbg = (...a) => { if (process.env.CBE_DEBUG) console.error('[measure]', ...a); };
-export async function measurePage({ context, stats, url, marker, durationMs = 20000, clickAfterMs = 5000, maxClicks = 10, isBlockedFailure }) {
+export async function measurePage({ context, stats, url, marker, durationMs = 20000, clickAfterMs = 5000, maxClicks = 10, isBlockedFailure, ignoreFrame }) {
   const page = await context.newPage();
   const m = { url, requests: 0, adRequests: 0, blockedRequests: 0, framesCreated: 0, hiddenFramesLoaded: 0, maxLiveFrames: 0, popups: 0,
     clicksToPlay: null, videoPlayed: false, cpuSeconds: 0, memoryMB: 0, peakMemoryMB: 0, jsHeapMB: 0,
     adHosts: {}, popupUrls: [] };
   const onMain = (req) => { try { return req.frame().page() === page; } catch (_) { return false; } };
+  m.refusedFrames = 0;
+  page.on('framenavigated', (f) => { if (f !== page.mainFrame() && f.url().startsWith('chrome-error://')) m.refusedFrames++; });
   const blockedErr = isBlockedFailure || blockedFailure;
   const done = new Set();
   const settle = (req, failedText) => {
@@ -90,7 +92,7 @@ export async function measurePage({ context, stats, url, marker, durationMs = 20
   page.on('framenavigated', (f) => {
     if (f === page.mainFrame() || loadedFrames.has(f)) return;
     const u = f.url();
-    if (!/^https?:/.test(u) || isPlayerHost(hostOf(u))) return;
+    if (!/^https?:/.test(u) || isPlayerHost(hostOf(u)) || (ignoreFrame && ignoreFrame(u, f))) return;
     loadedFrames.add(f); m.hiddenFramesLoaded++;
   });
   context.on('page', (p) => {
@@ -126,7 +128,10 @@ export async function measurePage({ context, stats, url, marker, durationMs = 20
   while (clicks < maxClicks && Date.now() - t0 < durationMs - 1500) {
     if (await played()) break;
     dbg('pre-click', Date.now() - t0);
-    const el = await within(page.$('iframe[src*="dailymotion"], iframe[src*="rumble"], iframe[src*="ok.ru"], iframe[src*="yurn"], iframe[src*="luplaylu"], #player'), 3000, null);
+    // Find the player frame wherever it is (also inside another frame), then fall back to the page.
+    const pf = playerFrame();
+    let el = pf ? await within(pf.frameElement(), 3000, null) : null;
+    if (!el) el = await within(page.$('iframe[src*="dailymotion"], iframe[src*="rumble"], iframe[src*="ok.ru"], iframe[src*="yurn"], iframe[src*="luplaylu"], #player'), 3000, null);
     // Players often sit below the fold: bring it into view, or the tap lands outside the window.
     if (el) await within(el.scrollIntoViewIfNeeded(), 3000);
     const box = el ? await within(el.boundingBox(), 3000, null) : null;

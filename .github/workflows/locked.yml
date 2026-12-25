@@ -1,0 +1,18 @@
+name: locked-frame
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: "Space-separated page addresses to test inside the locked frame"
+        required: true
+jobs:
+  locked:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/run-locked.mjs --seconds 45 ${{ inputs.urls }}
+        env: { CBE_REAL_EXTENSION: "1" }

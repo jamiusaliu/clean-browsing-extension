@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Clean Watch">
+<title>Clean Watch</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; }
+  iframe { border: 0; width: 100%; height: 100%; display: block; }
+  #bar { position: fixed; top: 0; left: 0; right: 0; display: none; padding: 8px; font: 14px system-ui; background: #222; color: #fff; }
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<!-- The site runs inside a locked frame: it can run its own scripts and play video,
+     but it can't open new tabs or windows, and it can't send this page somewhere else. -->
+<iframe id="site" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
+        allow="autoplay; fullscreen; encrypted-media; picture-in-picture" referrerpolicy="no-referrer-when-downgrade"></iframe>
+<script>
+  const ALLOWED = ['luciferdonghua.in', 'donghuastream.org'];
+  const params = new URLSearchParams(location.search);
+  let target = params.get('u') || 'https://donghuastream.org/';
+  try {
+    const u = new URL(target);
+    if (u.protocol !== 'https:' || !ALLOWED.some((d) => u.hostname === d || u.hostname.endsWith('.' + d))) throw new Error('not allowed');
+  } catch (_) {
+    target = 'https://donghuastream.org/';
+  }
+  document.getElementById('site').src = target;
+</script>
+</body>
+</html>
