@@ -48,7 +48,8 @@
   const vw = () => Math.max(document.documentElement.clientWidth || 0, innerWidth || 0);
   const vh = () => Math.max(document.documentElement.clientHeight || 0, innerHeight || 0);
 
-  const playerFrames = () => Array.from(document.querySelectorAll('iframe')).filter((f) => matches(hostOf(f.src), CFG.PLAYERS));
+  const frameSrc = (f) => { const raw = f.getAttribute('src') || ''; return (!raw || raw === 'about:blank') ? (f.getAttribute('data-src') || f.getAttribute('data-lazy-src') || raw) : f.src; };
+  const playerFrames = () => Array.from(document.querySelectorAll('iframe')).filter((f) => matches(hostOf(frameSrc(f)), CFG.PLAYERS));
 
   // 1. Frames: on the site, keep only real player frames and allowlisted embeds.
   const cleanFrames = () => {
@@ -60,6 +61,15 @@
       const src = (!raw || raw === 'about:blank') && lazy ? lazy : raw;
       const pending = !src || src === 'about:blank';
       let kill = false;
+      // A real player frame is never removed, even while the theme keeps it see-through
+      // (lazy-loading themes fade players in from opacity 0).
+      if (onSite && !pending && matches(hostOf(src), CFG.PLAYERS)) {
+        const r = f.getBoundingClientRect();
+        const laidOut = r.width > 0 || r.height > 0;
+        if (laidOut && (r.width <= 8 || r.height <= 8)) { f.remove(); bump('frame'); continue; } // 1 px tracker copies
+        if (!f.dataset.cbeKeep) f.dataset.cbeKeep = '1';
+        continue;
+      }
       if (onSite) {
         kill = (!pending && !allowedFrame(src)) || effectiveOpacity(f) < 0.1;
         if (!kill) {
@@ -168,7 +178,18 @@
     }, 0);
   }, true);
 
+  // 4. On the site's own page, stop endless decorative animations (pulsing buttons, glows,
+  //    sweeping shines). They make the browser redraw all the time, which is GPU work.
+  const stillStyle = () => {
+    if (!onSite || document.getElementById('cbe-still')) return;
+    const st = document.createElement('style');
+    st.id = 'cbe-still';
+    st.textContent = '*,*::before,*::after{animation-duration:0s!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:0s!important}';
+    (document.head || document.documentElement).appendChild(st);
+  };
+
   const start = () => {
+    stillStyle();
     sweep();
     let queued = false;
     const schedule = () => { if (queued) return; queued = true; setTimeout(() => { queued = false; sweep(); }, 50); };

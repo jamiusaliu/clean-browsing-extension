@@ -18,12 +18,13 @@ test('hidden, tiny and unknown frames are removed; the player frame stays', asyn
   await wait(800);
   const left = await ids(t);
   assert.ok(left.includes('pl'));
-  for (const id of ['zero', 'tiny', 'ad', 'nested']) assert.ok(!left.includes(id), id + ' removed');
+  for (const id of ['zero', 'tiny', 'ad']) assert.ok(!left.includes(id), id + ' removed');
+  assert.ok(left.includes('nested'), 'a player frame inside a see-through box is kept (themes fade players in)');
   assert.ok(left.includes('blank'), 'a visible frame with no src yet waits for its src');
   await t.page.evaluate(() => { document.getElementById('blank').src = 'https://tsyndicate.com/later.html'; });
   await wait(700);
   assert.ok(!(await ids(t)).includes('blank'), 'and goes once its src is an ad host');
-  assert.ok((await t.page.evaluate(() => globalThis.__CBE_COUNTS__.frame)) >= 5);
+  assert.ok((await t.page.evaluate(() => globalThis.__CBE_COUNTS__.frame)) >= 3);
   await t.close();
 });
 
@@ -38,6 +39,30 @@ test('a lazy player frame with no src yet is kept, and a lazy ad frame is remove
   assert.ok(left.includes('later'), 'player that gets its src later kept');
   assert.ok(!left.includes('lazyad'), 'lazy ad frame removed');
   await t.close();
+});
+
+test('a player frame the theme keeps see-through while it loads is kept', async () => {
+  const t = await openPage({ [SITE]: page(`<style>.lazyload{opacity:0}</style>
+    <iframe id="fade" class="lazyload" width="640" height="360" src="https://geo.dailymotion.com/player/xdcdz.html?video=k7"></iframe>
+    <iframe id="adfade" class="lazyload" width="300" height="250" src="https://tsyndicate.com/a.html"></iframe>`) }, SITE);
+  await wait(800);
+  const left = await ids(t);
+  assert.ok(left.includes('fade'));
+  assert.ok(!left.includes('adfade'));
+  await t.close();
+});
+
+test('endless decorative animations are stopped on the site, not in players', async () => {
+  const anim = page(`<style>@keyframes pulse{from{opacity:1}to{opacity:.5}} .btn{animation:pulse 1s infinite}</style><a id="b" class="btn">Login</a>`);
+  const t = await openPage({ [SITE]: anim }, SITE);
+  await wait(300);
+  const running = await t.page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length);
+  assert.equal(running, 0);
+  await t.close();
+  const p = await openPage({ [PLAYER]: anim }, PLAYER);
+  await wait(300);
+  assert.ok((await p.page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length)) >= 1);
+  await p.close();
 });
 
 test('an invisible full-screen tap layer is removed, and again when it comes back', async () => {

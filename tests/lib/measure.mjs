@@ -127,6 +127,8 @@ export async function measurePage({ context, stats, url, marker, durationMs = 20
     if (await played()) break;
     dbg('pre-click', Date.now() - t0);
     const el = await within(page.$('iframe[src*="dailymotion"], iframe[src*="rumble"], iframe[src*="ok.ru"], iframe[src*="yurn"], iframe[src*="luplaylu"], #player'), 3000, null);
+    // Players often sit below the fold: bring it into view, or the tap lands outside the window.
+    if (el) await within(el.scrollIntoViewIfNeeded(), 3000);
     const box = el ? await within(el.boundingBox(), 3000, null) : null;
     const x = box ? box.x + box.width / 2 : page.viewportSize().width / 2;
     const y = box ? box.y + box.height / 2 : 300;
