@@ -4,31 +4,69 @@
   "version": "0.1.0",
   "description": "Stops hidden site copies, ad scripts, pop-up tabs and invisible tap layers on heavy streaming sites, while the video keeps playing.",
   "minimum_chrome_version": "121",
-  "permissions": ["declarativeNetRequest", "storage"],
-  "host_permissions": [
-    "*://*.luciferdonghua.in/*", "*://luciferdonghua.in/*",
-    "*://*.misterdonghua.com/*", "*://misterdonghua.com/*",
-    "*://*.dailymotion.com/*", "*://*.rumble.com/*", "*://*.ok.ru/*",
-    "*://*.yurn.online/*", "*://yurn.online/*", "*://*.luplaylu.com/*", "*://luplaylu.com/*"
+  "permissions": [
+    "declarativeNetRequest",
+    "storage"
   ],
-  "background": { "service_worker": "src/background.js" },
+  "host_permissions": [
+    "*://*.luciferdonghua.in/*",
+    "*://luciferdonghua.in/*",
+    "*://*.misterdonghua.com/*",
+    "*://misterdonghua.com/*",
+    "*://*.dailymotion.com/*",
+    "*://*.rumble.com/*",
+    "*://*.ok.ru/*",
+    "*://*.yurn.online/*",
+    "*://yurn.online/*",
+    "*://*.luplaylu.com/*",
+    "*://luplaylu.com/*"
+  ],
+  "background": {
+    "service_worker": "src/background.js"
+  },
   "declarative_net_request": {
     "rule_resources": [
-      { "id": "block_known", "enabled": true, "path": "rules/block_known.json" },
-      { "id": "self_frames", "enabled": true, "path": "rules/self_frames.json" },
-      { "id": "allowlist_site", "enabled": true, "path": "rules/allowlist_site.json" },
-      { "id": "csp_site", "enabled": true, "path": "rules/csp_site.json" }
+      {
+        "id": "block_known",
+        "enabled": true,
+        "path": "rules/block_known.json"
+      },
+      {
+        "id": "self_frames",
+        "enabled": true,
+        "path": "rules/self_frames.json"
+      },
+      {
+        "id": "allowlist_site",
+        "enabled": true,
+        "path": "rules/allowlist_site.json"
+      },
+      {
+        "id": "csp_site",
+        "enabled": true,
+        "path": "rules/csp_site.json"
+      }
     ]
   },
   "content_scripts": [
     {
       "matches": [
-        "*://*.luciferdonghua.in/*", "*://luciferdonghua.in/*",
-        "*://*.misterdonghua.com/*", "*://misterdonghua.com/*",
-        "*://*.dailymotion.com/*", "*://*.rumble.com/*", "*://*.ok.ru/*",
-        "*://*.yurn.online/*", "*://yurn.online/*", "*://*.luplaylu.com/*", "*://luplaylu.com/*"
+        "*://*.luciferdonghua.in/*",
+        "*://luciferdonghua.in/*",
+        "*://*.misterdonghua.com/*",
+        "*://misterdonghua.com/*",
+        "*://*.dailymotion.com/*",
+        "*://*.rumble.com/*",
+        "*://*.ok.ru/*",
+        "*://*.yurn.online/*",
+        "*://yurn.online/*",
+        "*://*.luplaylu.com/*",
+        "*://luplaylu.com/*"
       ],
-      "js": ["src/config.js", "src/guard-main.js"],
+      "js": [
+        "src/config.js",
+        "src/guard-main.js"
+      ],
       "world": "MAIN",
       "run_at": "document_start",
       "all_frames": true,
@@ -36,17 +74,32 @@
     },
     {
       "matches": [
-        "*://*.luciferdonghua.in/*", "*://luciferdonghua.in/*",
-        "*://*.misterdonghua.com/*", "*://misterdonghua.com/*",
-        "*://*.dailymotion.com/*", "*://*.rumble.com/*", "*://*.ok.ru/*",
-        "*://*.yurn.online/*", "*://yurn.online/*", "*://*.luplaylu.com/*", "*://luplaylu.com/*"
+        "*://*.luciferdonghua.in/*",
+        "*://luciferdonghua.in/*",
+        "*://*.misterdonghua.com/*",
+        "*://misterdonghua.com/*",
+        "*://*.dailymotion.com/*",
+        "*://*.rumble.com/*",
+        "*://*.ok.ru/*",
+        "*://*.yurn.online/*",
+        "*://yurn.online/*",
+        "*://*.luplaylu.com/*",
+        "*://luplaylu.com/*"
       ],
-      "js": ["src/config.js", "src/cleaner.js"],
-      "css": ["src/clean.css"],
+      "js": [
+        "src/config-isolated.js",
+        "src/cleaner.js"
+      ],
+      "css": [
+        "src/clean.css"
+      ],
       "run_at": "document_start",
       "all_frames": true,
       "match_origin_as_fallback": true
     }
   ],
-  "action": { "default_title": "Clean Browsing", "default_popup": "popup/popup.html" }
+  "action": {
+    "default_title": "Clean Browsing",
+    "default_popup": "popup/popup.html"
+  }
 }

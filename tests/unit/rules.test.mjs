@@ -77,7 +77,7 @@ test('manifest: rule files, scripts and matches are all present and consistent',
   for (const r of manifest.declarative_net_request.rule_resources) assert.ok(existsSync(join(ext, r.path)), r.path);
   for (const cs of manifest.content_scripts) {
     for (const f of [...(cs.js || []), ...(cs.css || [])]) assert.ok(existsSync(join(ext, f)), f);
-    assert.equal(cs.js[0], 'src/config.js', 'config loads first');
+    assert.match(cs.js[0], /^src\/config(-isolated)?\.js$/, 'settings load first');
     for (const d of [...CFG.SITES, ...CFG.PLAYERS]) assert.ok(cs.matches.some((m) => m.includes(d)), d + ' in matches');
     assert.equal(cs.all_frames, true);
     assert.equal(cs.run_at, 'document_start');
@@ -86,6 +86,15 @@ test('manifest: rule files, scripts and matches are all present and consistent',
   assert.ok(existsSync(join(ext, manifest.background.service_worker)));
   assert.ok(existsSync(join(ext, manifest.action.default_popup)));
   assert.equal(manifest.manifest_version, 3);
+});
+
+test('each world gets its own settings file, and the copy matches the source', () => {
+  const files = manifest.content_scripts.map((c) => c.js[0]);
+  assert.equal(new Set(files).size, files.length, 'no file listed in two entries (Chrome would inject it only once)');
+  const all = manifest.content_scripts.flatMap((c) => c.js);
+  assert.equal(new Set(all).size, all.length);
+  const src = readFileSync(join(ext, 'src/config.js'), 'utf8');
+  assert.ok(readFileSync(join(ext, 'src/config-isolated.js'), 'utf8').endsWith(src));
 });
 
 test('every site and player is on the allowlist', () => {

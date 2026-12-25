@@ -123,8 +123,8 @@ export async function measurePage({ context, stats, url, marker, durationMs = 20
     const box = el ? await within(el.boundingBox(), 3000, null) : null;
     const x = box ? box.x + box.width / 2 : page.viewportSize().width / 2;
     const y = box ? box.y + box.height / 2 : 300;
-    if (page.viewportSize().width < 500 && box) await within(page.touchscreen.tap(x, y), 3000);
-    else await within(page.mouse.click(x, y), 3000);
+    // A mouse click on both profiles: touch taps don't reach the page in Chrome's new headless mode.
+    await within(page.mouse.click(x, y), 3000);
     clicks++;
     dbg('click', clicks, Date.now() - t0);
     await page.waitForTimeout(1200);

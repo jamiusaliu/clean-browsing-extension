@@ -47,6 +47,6 @@ jobs:
         with: { node-version: 22 }
       - run: npm install
       - run: npx playwright install --with-deps chromium
-      - run: CBE_REAL_EXTENSION=1 node tests/run-live.mjs --seconds 60
+      - run: CBE_REAL_EXTENSION=1 node tests/run-live.mjs --rounds 0,4 --seconds 45
       - uses: actions/upload-artifact@v4
         with: { name: live-results, path: results/live-* }

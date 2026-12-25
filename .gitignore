@@ -1,4 +1,4 @@
-node_modules/
+node_modules
 tests/fixture/.cert/
 results/debug-*
 *.log

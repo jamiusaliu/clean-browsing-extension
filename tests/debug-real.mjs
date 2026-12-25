@@ -16,7 +16,7 @@ page.on('console', (m) => log('console', m.type(), m.text().slice(0, 200)));
 page.on('pageerror', (e) => log('pageerror', e.message.slice(0, 200)));
 b.context.on('requestfinished', (r) => { const h = new URL(r.url()).hostname; if (!isAllowedHost(h)) log('ad request reached network:', r.resourceType(), r.url().slice(0, 120)); });
 page.on('response', async (r) => { if (r.request().resourceType() === 'document' && r.frame() === page.mainFrame()) log('main CSP header:', (r.headers()['content-security-policy'] || 'none').slice(0, 160)); });
-await page.goto(`https://luciferdonghua.in/ep/?server=${server}`, { waitUntil: 'domcontentloaded' });
+await page.goto(`https://luciferdonghua.in/ep/?server=${server}${round.reference ? '&clean=1' : ''}`, { waitUntil: 'domcontentloaded' });
 await page.waitForTimeout(6000);
 const state = async () => page.evaluate(() => ({
   fsButton: !!document.querySelector('button[data-cbe-ui]'), overlay: !!document.getElementById('ovl'),
