@@ -30,7 +30,20 @@ What the rounds show:
 
 Details for every run: `fixture-rounds.md` and `fixture-results.json`.
 
-## Live site
+## Real extension in Chrome, local copy of the site (GitHub Actions, Dec 25)
 
-Not measured yet from this repository: the computer these first tests ran on can't reach the
-site. Run the `tests` workflow with *live* ticked, or `npm run test:live` on your own computer.
+The same rounds with the extension loaded for real: the full extension gives 2 requests per
+page (the page and the player), 0 ad requests, 0 hidden frames, 0 pop-ups, and the video plays
+on the first tap on every server, desktop and phone.
+
+## Live site (GitHub Actions, Dec 25)
+
+Averages per page over 12 pages (home page plus 5 servers, desktop and phone), 45 s each:
+
+| | Requests | Ad / unknown-host requests | Hidden frames | Pop-up tabs (12 pages) | Page work CPU s | Drawing CPU s | Memory MB |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| No extension | 897 | 473 | 27 | 81 | 15.2 | 137 | 961 |
+| Full extension | 77 | 3.5 | 0 | 0 | 6.5 | 106 | 544 |
+
+Home page alone: total CPU 133 s without, 5.4 s with the extension. Details and caveats in
+`live-2026-12-25.md`.
