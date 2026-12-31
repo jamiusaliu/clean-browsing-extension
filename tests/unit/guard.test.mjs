@@ -171,6 +171,58 @@ test('a copy of the site loaded inside the site stops itself', async () => {
   await t.close();
 });
 
+// A small model of the site's ad blocker check (plugin premium-21, Dec 25, 2026): it asks the
+// server for its settings, then shows a wall that puts itself back when it is removed.
+const wallCheck = (force = 0) => `<script>
+  window.P21G = { on: 1, force: ${force}, ajax: '/wp-admin/admin-ajax.php' };
+  var P21 = { premium: '0', nonce: 'n1', ab: { on: 1 } };
+  (function () {
+    var CFG = window.P21G, forced = !!CFG.force;
+    function begin() {
+      if (!CFG || !CFG.on) { window.checkOff = true; return; }
+      var w = document.createElement('div'); w.id = 'wall'; w.textContent = 'Please turn off your ad blocker';
+      w.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(6,7,11,.95)';
+      document.body.appendChild(w); document.documentElement.style.overflow = 'hidden';
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+      window.fetch('/wp-admin/admin-ajax.php?action=p21_ab_config&t=' + Date.now())
+        .then(function (r) { return r.json(); })
+        .then(function (fresh) { if (forced) { fresh.on = 1; } CFG = fresh; begin(); })
+        .catch(begin);
+    });
+  })();
+</script>`;
+const WALL_CONFIG = { 'https://luciferdonghua.in/wp-admin/admin-ajax.php?action=p21_ab_config': '{"on":1,"mode":"block"}' };
+
+for (const force of [0, 1]) {
+  test(`the ad blocker wall never starts (site setting force=${force})`, async () => {
+    const t = await openPage({ [SITE]: body(wallCheck(force)), ...WALL_CONFIG }, SITE);
+    await wait(600);
+    const r = await t.page.evaluate(() => ({ wall: !!document.getElementById('wall'), off: window.checkOff, overflow: document.documentElement.style.overflow }));
+    assert.deepEqual(r, { wall: false, off: true, overflow: '' });
+    assert.equal(await t.page.evaluate(() => globalThis.__CBE_COUNTS__['adblock-wall']), 1);
+    await t.close();
+  });
+}
+
+test('without the extension the same check does show the wall', async () => {
+  const t = await openPage({ [SITE]: body(wallCheck()), ...WALL_CONFIG }, SITE, { withExtension: false });
+  await wait(600);
+  assert.equal(await t.page.evaluate(() => !!document.getElementById('wall')), true);
+  await t.close();
+});
+
+test('other requests and the rest of the plugin settings are left alone', async () => {
+  const t = await openPage({ [SITE]: body(wallCheck()), ...WALL_CONFIG, 'https://luciferdonghua.in/wp-admin/admin-ajax.php?action=other': '{"ok":7}' }, SITE);
+  const r = await t.page.evaluate(async () => ({
+    other: await (await fetch('/wp-admin/admin-ajax.php?action=other')).json(),
+    viaRequest: await (await fetch(new Request('/wp-admin/admin-ajax.php?action=other'))).json(),
+    premium: window.P21.premium, nonce: window.P21.nonce
+  }));
+  assert.deepEqual(r, { other: { ok: 7 }, viaRequest: { ok: 7 }, premium: '0', nonce: 'n1' });
+  await t.close();
+});
+
 test('the guard does nothing on other websites', async () => {
   const other = 'https://news.example.com/';
   const t = await openPage({ [other]: body() }, other);

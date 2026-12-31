@@ -19,7 +19,11 @@
     "*://*.yurn.online/*",
     "*://yurn.online/*",
     "*://*.luplaylu.com/*",
-    "*://luplaylu.com/*"
+    "*://luplaylu.com/*",
+    "*://*.donghuastream.org/*",
+    "*://donghuastream.org/*",
+    "*://*.streamplay.co.in/*",
+    "*://streamplay.co.in/*"
   ],
   "background": {
     "service_worker": "src/background.js"
@@ -61,7 +65,11 @@
         "*://*.yurn.online/*",
         "*://yurn.online/*",
         "*://*.luplaylu.com/*",
-        "*://luplaylu.com/*"
+        "*://luplaylu.com/*",
+        "*://*.donghuastream.org/*",
+        "*://donghuastream.org/*",
+        "*://*.streamplay.co.in/*",
+        "*://streamplay.co.in/*"
       ],
       "js": [
         "src/config.js",
@@ -84,7 +92,11 @@
         "*://*.yurn.online/*",
         "*://yurn.online/*",
         "*://*.luplaylu.com/*",
-        "*://luplaylu.com/*"
+        "*://luplaylu.com/*",
+        "*://*.donghuastream.org/*",
+        "*://donghuastream.org/*",
+        "*://*.streamplay.co.in/*",
+        "*://streamplay.co.in/*"
       ],
       "js": [
         "src/config-isolated.js",

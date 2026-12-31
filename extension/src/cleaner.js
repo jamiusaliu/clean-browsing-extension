@@ -48,7 +48,9 @@
   const vw = () => Math.max(document.documentElement.clientWidth || 0, innerWidth || 0);
   const vh = () => Math.max(document.documentElement.clientHeight || 0, innerHeight || 0);
 
-  const frameSrc = (f) => { const raw = f.getAttribute('src') || ''; return (!raw || raw === 'about:blank') ? (f.getAttribute('data-src') || f.getAttribute('data-lazy-src') || raw) : f.src; };
+  // Where lazy-loading plugins keep a frame's real address until it is needed.
+  const lazySrc = (f) => f.getAttribute('data-src') || f.getAttribute('data-lazy-src') || f.getAttribute('data-litespeed-src') || '';
+  const frameSrc = (f) => { const raw = f.getAttribute('src') || ''; return (!raw || raw === 'about:blank') ? (lazySrc(f) || raw) : f.src; };
   const playerFrames = () => Array.from(document.querySelectorAll('iframe')).filter((f) => matches(hostOf(frameSrc(f)), CFG.PLAYERS));
 
   // 1. Frames: on the site, keep only real player frames and allowlisted embeds.
@@ -56,7 +58,7 @@
     for (const f of document.querySelectorAll('iframe, frame, object, embed')) {
       // Lazy-loaded players start with no src (or a blank one) and get it later, often from
       // data-src. A frame like that is judged by data-src, or left alone until it gets a src.
-      const lazy = f.getAttribute('data-src') || f.getAttribute('data-lazy-src') || '';
+      const lazy = lazySrc(f);
       const raw = f.getAttribute('src') || f.getAttribute('data') || '';
       const src = (!raw || raw === 'about:blank') && lazy ? lazy : raw;
       const pending = !src || src === 'about:blank';
@@ -90,6 +92,11 @@
     if (el === document.body || el === document.documentElement) return false;
     if (el.querySelector && el.querySelector('video')) return false;
     if (el.dataset && el.dataset.cbeUi) return false;
+    // Players keep their own video box empty and see-through until the video loads (OK.ru does).
+    // Removing it leaves a play button that does nothing.
+    // It then puts the video inside a shadow root, which querySelector('video') can't see into.
+    if (onPlayer && el.shadowRoot) return false;
+    if (onPlayer && /player|video/i.test(`${el.id} ${el.getAttribute('class') || ''}`)) return false;
     const cs = getComputedStyle(el);
     if (cs.position !== 'fixed' && cs.position !== 'absolute') return false;
     if (cs.display === 'none' || cs.visibility === 'hidden' || cs.pointerEvents === 'none') return false;
@@ -147,9 +154,31 @@
     }
   };
 
+  // 5. When the site's server crashes halfway through a page, WordPress sends its error page after
+  //    the half that was already sent. Its styles then squeeze the whole page into a narrow column.
+  //    Take those styles out and say what happened. The missing half was never sent.
+  const repairCrashedPage = () => {
+    if (!onSite || !document.querySelector('.wp-die-message')) return;
+    if (!document.querySelector('.bsx, .listupd, .bixbox')) return; // only the error page: leave it
+    for (const st of document.querySelectorAll('style')) {
+      if (st.textContent.includes('#error-page') && st.textContent.includes('max-width: 700px')) { st.remove(); bump('crash'); }
+    }
+    if (!document.body || document.querySelector('[data-cbe-ui="crash"]')) return;
+    const note = document.createElement('div');
+    note.dataset.cbeUi = 'crash';
+    note.style.cssText = 'position:relative;z-index:10;padding:10px 16px;font:14px system-ui;background:#3a2a08;color:#ffe2a0;text-align:center';
+    note.textContent = 'This page crashed on the website\'s own server, so the rest of it is missing. ';
+    const link = document.createElement('a');
+    link.href = '/anime/?order=update';
+    link.textContent = 'See the latest updates';
+    link.style.cssText = 'color:#fff;text-decoration:underline';
+    note.appendChild(link);
+    document.body.prepend(note);
+  };
+
   let sweeps = 0;
   const sweep = () => {
-    try { cleanFrames(); cleanTraps(); addFullscreenButtons(); } catch (_) {}
+    try { cleanFrames(); cleanTraps(); addFullscreenButtons(); repairCrashedPage(); } catch (_) {}
     sweeps++;
     if (sweeps % 20 === 0 && document.documentElement) document.documentElement.setAttribute('data-cbe-sweeps', String(sweeps));
   };

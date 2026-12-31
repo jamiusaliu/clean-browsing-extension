@@ -6,7 +6,7 @@
       "type": "block"
     },
     "condition": {
-      "regexFilter": "^https?://([a-z0-9-]+\\.)*(luciferdonghua\\.in|misterdonghua\\.com)/[^?#]*\\.html?([?#].*)?$",
+      "regexFilter": "^https?://([a-z0-9-]+\\.)*(luciferdonghua\\.in|misterdonghua\\.com|donghuastream\\.org)/[^?#]*\\.html?([?#].*)?$",
       "resourceTypes": [
         "sub_frame"
       ]

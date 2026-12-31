@@ -19,7 +19,10 @@ export const KNOWN_BAD = [
   'trafficstars.com', 'tsyndicate.com', 'd1pk6uu6wqrpce.cloudfront.net',
   'coinprediction.ai', 'googletagmanager.com', 'google-analytics.com',
   'googlesyndication.com', 'doubleclick.net', 'googleadservices.com', 'imasdk.googleapis.com',
-  'mc.yandex.ru', 'candy.ai'
+  'mc.yandex.ru', 'candy.ai',
+  // donghuastream.org's pop-up network
+  'fedoq.com', 'dd133.com', 'a-zzz.com', 'aqle3.com', 'chagnougroalry.net', 'sootoarathus.net',
+  'aichouphaugn.com', 'rtmark.net'
 ];
 
 let id = 1;
@@ -64,18 +67,23 @@ const allowlist = [
 // scripts, frames, workers and WebAssembly from anywhere not listed.
 id = 300;
 const srcList = CFG.ALLOWED.map((d) => `https://*.${d} https://${d}`).join(' ');
-const csp = [
-  `script-src 'self' 'unsafe-inline' ${srcList}`,
+// These sites' speed plugin (LiteSpeed) turns the site's own inline scripts into data: addresses.
+// Files those scripts ask for from other hosts are still blocked.
+const DATA_SCRIPT_SITES = ['donghuastream.org'];
+const csp = (scriptExtra = '') => [
+  `script-src 'self' 'unsafe-inline'${scriptExtra} ${srcList}`,
   `frame-src 'self' ${srcList}`,
   `worker-src 'none'`,
   `object-src 'none'`,
   `connect-src 'self' ${srcList}`
 ].join('; ');
+const cspRule = (value, sites) => rule(1, {
+  type: 'modifyHeaders',
+  responseHeaders: [{ header: 'content-security-policy', operation: 'append', value }]
+}, { requestDomains: sites, resourceTypes: ['main_frame'] });
 const cspRules = [
-  rule(1, {
-    type: 'modifyHeaders',
-    responseHeaders: [{ header: 'content-security-policy', operation: 'append', value: csp }]
-  }, { requestDomains: CFG.SITES, resourceTypes: ['main_frame'] })
+  cspRule(csp(), CFG.SITES.filter((d) => !DATA_SCRIPT_SITES.includes(d))),
+  cspRule(csp(' data:'), DATA_SCRIPT_SITES)
 ];
 
 // Chrome injects a file only once per frame, even when two content-script entries list it,
