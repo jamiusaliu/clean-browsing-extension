@@ -56,7 +56,7 @@ npm test                 # unit tests + a short fixture run (baseline vs full ex
 
 ### Unit tests (`npm run test:unit`)
 
-64 tests in `tests/unit/`, covering every part:
+82 tests in `tests/unit/`, covering every part:
 
 - `dnr.test.mjs`: the rule engine used in emulated runs (domain, initiator, type, regex, priority, header changes)
 - `rules.test.mjs`: the real rule files and manifest (ids, regex limits, what is blocked and allowed, the policy header, file paths, matches)
@@ -114,8 +114,17 @@ inside. Open it as `index.html?u=<page address>`. It is not published anywhere y
 
 ## Results
 
-See `results/`. `fixture-rounds.md` is the round-by-round table; live results land there too
-once a live run has been done.
+Average per page, without and with the extension:
+
+| | Real site | Stress test (local copy) |
+|---|---|---|
+| Memory | 960 to 544 MB (43% less) | 1,898 to 342 MB (82% less) |
+| Page work (CPU) | 15.2 to 6.5 s (57% less) | 69.2 to 0.57 s (99% less) |
+| Requests | 896 to 77 (91% less) | 6,070 to 2 (over 99% less) |
+| Pop-up tabs, whole test | 81 to 0 | 77 to 0 |
+
+The stress-test CPU figure includes drawing; the real-site one doesn't. Details and limits are in
+`results/before-after.md`, and the full tables are in the other files in `results/`.
 
 ## Limits
 
