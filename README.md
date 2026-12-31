@@ -118,10 +118,10 @@ Average per page, without and with the extension:
 
 | | Real site | Stress test (local copy) |
 |---|---|---|
-| Memory | 960 to 544 MB (43% less) | 1,898 to 342 MB (82% less) |
-| Page work (CPU) | 15.2 to 6.5 s (57% less) | 69.2 to 0.57 s (99% less) |
-| Requests | 896 to 77 (91% less) | 6,070 to 2 (over 99% less) |
-| Pop-up tabs, whole test | 81 to 0 | 77 to 0 |
+| Memory | 967 to 539 MB (44% less) | 1,898 to 342 MB (82% less) |
+| Page work (CPU) | 17.2 to 5.3 s (69% less) | 69.2 to 0.57 s (99% less) |
+| Requests | 973 to 129 (87% less) | 6,070 to 2 (over 99% less) |
+| Pop-up tabs, whole test | 33 to 0 | 77 to 0 |
 
 The stress-test CPU figure includes drawing; the real-site one doesn't. Details and limits are in
 `results/before-after.md`, and the full tables are in the other files in `results/`.

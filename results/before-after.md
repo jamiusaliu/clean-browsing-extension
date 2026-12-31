@@ -5,21 +5,26 @@ everyday use. The stress test shows the worst case.
 
 ## Real site (luciferdonghua.in)
 
-Average per page over 12 pages: the home page and one episode on five video servers, each on a
-desktop and a phone profile, 45 seconds per page.
+Average per page over 7 pages, 45 seconds each: the home page, plus one episode on the video
+servers whose player ran, on desktop and phone profiles.
 
 | | Without | With | Less |
 |---|---:|---:|---:|
-| Memory | 960 MB | 544 MB | 43% |
-| Page work (CPU) | 15.2 s | 6.5 s | 57% |
-| Drawing work (CPU) | 137 s | 106 s | 23% |
-| Requests | 896 | 77 | 91% |
-| Ad and unknown requests | 473 | 4 | 99% |
-| Hidden frames loaded | 27 | 0 | 100% |
-| Pop-up tabs, all 12 pages | 81 | 0 | 100% |
+| Memory | 967 MB | 539 MB | 44% |
+| Page work (CPU) | 17.2 s | 5.3 s | 69% |
+| Drawing work (CPU) | 132 s | 74 s | 44% |
+| Requests | 973 | 129 | 87% |
+| Ad and unknown requests | 488 | 11 | 98% |
+| Hidden frames loaded | 28 | 0 | 100% |
+| Pop-up tabs, all 7 pages | 33 | 0 | 100% |
 
-Measured on Dec 25, 2026 with the first version of the extension, before the ad blocker wall,
-OK.ru and donghuastream.org changes. Every page is listed in `live-2026-12-25.md`.
+Measured on Dec 31, 2026 with the current version (commit `deab555`). Five more pages were measured
+but left out, because their video player was idle and that would make the savings look bigger. Every
+page, and the average of all 12, is in `live-2026-12-31.md`.
+
+The first version, on Dec 25, 2026, used 43% less memory, 57% less page CPU and 91% fewer requests
+over 12 pages (`live-2026-12-25.md`). The two runs average different pages, so they can't be
+compared directly.
 
 ## Stress test (local copy of the site)
 
@@ -44,4 +49,5 @@ Measured on Dec 31, 2026 (GitHub Actions runs 52969617748 and 52969611942).
   or video streams, and heavier while they run. Its savings are larger than a visitor will see.
 - GitHub's machines have no graphics chip, so drawing counts as CPU there. On most computers the
   graphics chip does that work.
-- The live test couldn't confirm that videos played. The stress test could.
+- The live test saw the video playing on 4 of the 10 episode pages with the extension, and on none
+  without it. In the stress test every video played with it.
