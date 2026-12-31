@@ -1,4 +1,4 @@
-const NAMES = { popup: 'Pop-up tabs stopped', 'scripted-link': 'Scripted link clicks', 'fake-click': 'Fake clicks', 'trap-link': 'Trap links', form: 'Form pop-ups', redirect: 'Redirects', cpu: 'Workers / WebAssembly', 'self-frame': 'Hidden site copies', frame: 'Frames removed', trap: 'Tap layers removed' };
+const NAMES = { popup: 'Pop-up tabs stopped', 'scripted-link': 'Scripted link clicks', 'fake-click': 'Fake clicks', 'trap-link': 'Trap links', form: 'Form pop-ups', redirect: 'Redirects', cpu: 'Workers / WebAssembly', 'self-frame': 'Hidden site copies', frame: 'Frames removed', trap: 'Tap layers removed', 'adblock-wall': 'Ad blocker walls stopped', crash: 'Crashed pages repaired' };
 (async () => {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   const host = tab && tab.url ? new URL(tab.url).hostname : '';

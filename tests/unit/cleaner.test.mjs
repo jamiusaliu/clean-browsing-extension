@@ -41,6 +41,16 @@ test('a lazy player frame with no src yet is kept, and a lazy ad frame is remove
   await t.close();
 });
 
+test('a player waiting in data-litespeed-src is kept, even before it has a size (donghuastream.org)', async () => {
+  const t = await openPage({ [SITE]: page(`<iframe id="ls" data-lazyloaded="1" src="about:blank" style="width:0;height:0;border:0" data-litespeed-src="https://geo.dailymotion.com/player/x19jsm.html?video=k6"></iframe>
+    <iframe id="lsad" width="300" height="250" src="about:blank" data-litespeed-src="https://fedoq.com/a.html"></iframe>`) }, SITE);
+  await wait(800);
+  const left = await ids(t);
+  assert.ok(left.includes('ls'), 'player kept');
+  assert.ok(!left.includes('lsad'), 'ad frame removed');
+  await t.close();
+});
+
 test('a player frame the theme keeps see-through while it loads is kept', async () => {
   const t = await openPage({ [SITE]: page(`<style>.lazyload{opacity:0}</style>
     <iframe id="fade" class="lazyload" width="640" height="360" src="https://geo.dailymotion.com/player/xdcdz.html?video=k7"></iframe>
@@ -130,6 +140,47 @@ test('inside a player: invisible layers without controls go, controls stay', asy
   assert.ok(left.includes('ctl'));
   assert.ok(left.includes('title'));
   assert.ok(left.includes('v'));
+  await t.close();
+});
+
+test("a player's own empty, see-through video box is kept until the video is in it (OK.ru)", async () => {
+  const t = await openPage({ [PLAYER]: page(`<div id="embedVideoE" class="vid-card_player __hidden" style="position:absolute;inset:0;opacity:0"></div>
+    <div id="x9f2" style="position:absolute;inset:0;opacity:0;z-index:2147483647"></div>`) }, PLAYER);
+  await wait(800);
+  const left = await ids(t);
+  assert.ok(left.includes('embedVideoE'), 'video box kept');
+  assert.ok(!left.includes('x9f2'), 'an unnamed tap layer still goes');
+  await t.close();
+});
+
+test('a player that keeps its video inside a shadow root is left alone (OK.ru)', async () => {
+  const t = await openPage({ [PLAYER]: page(`<div id="host" style="position:absolute;inset:0;z-index:500"></div>
+    <script>document.getElementById('host').attachShadow({ mode: 'open' }).innerHTML = '<video></video>';</script>`) }, PLAYER);
+  await wait(800);
+  assert.ok((await ids(t)).includes('host'));
+  await t.close();
+});
+
+// When the site's server crashes halfway, WordPress adds its error page, styles included, to the
+// half that was already sent. That squeezes the page into a 700 px column (Dec 26, 2026).
+const wpDie = `<!DOCTYPE html><html><head><title>WordPress &rsaquo; Error</title><style type="text/css">
+  html { background: #f1f1f1; } body { background: #fff; border: 1px solid #ccd0d4; margin: 2em auto; padding: 1em 2em; max-width: 700px; }
+  #error-page { margin-top: 50px; }</style></head><body id="error-page"><div class="wp-die-message"><p>There has been a critical error on this website.</p></div></body></html>`;
+
+test('a half-sent page gets its full width back, and a note says why part of it is missing', async () => {
+  const t = await openPage({ [SITE]: `<!doctype html><html><head><style>body{margin:0;background:#0d0e12}</style></head><body><div id="content"><div class="listupd"><div class="bsx" id="card">Ep 43</div></div><div style="display:none">${wpDie}` }, SITE);
+  await wait(800);
+  const r = await t.page.evaluate(() => ({ full: document.body.getBoundingClientRect().width === document.documentElement.clientWidth, bg: getComputedStyle(document.body).backgroundColor,
+    card: !!document.getElementById('card'), notes: document.querySelectorAll('[data-cbe-ui="crash"]').length, seen: document.querySelector('[data-cbe-ui="crash"]')?.getBoundingClientRect().height > 0, link: document.querySelector('[data-cbe-ui="crash"] a')?.getAttribute('href') }));
+  assert.deepEqual(r, { full: true, bg: 'rgb(13, 14, 18)', card: true, notes: 1, seen: true, link: '/anime/?order=update' });
+  await t.close();
+});
+
+test('a plain WordPress error page, with none of the site in it, is left as it is', async () => {
+  const t = await openPage({ [SITE]: wpDie }, SITE);
+  await wait(800);
+  const r = await t.page.evaluate(() => ({ max: getComputedStyle(document.body).maxWidth, notes: document.querySelectorAll('[data-cbe-ui="crash"]').length }));
+  assert.deepEqual(r, { max: '700px', notes: 0 });
   await t.close();
 });
 

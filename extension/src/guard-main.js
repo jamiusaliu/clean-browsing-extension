@@ -176,4 +176,35 @@
       try { document.documentElement && (document.documentElement.innerHTML = ''); } catch (_) {}
     }
   }
+
+  // 7. The site's ad blocker wall (plugin premium-21). It asks the server for its settings, then
+  //    test-loads ad addresses and covers the page if they fail. Taking the wall down doesn't
+  //    work, because it puts itself back, so answer the settings question with "check is off".
+  //    Only the check is switched off: the plugin's account and premium settings are not touched.
+  if (onSite) {
+    const isWallConfig = (input) => {
+      try {
+        const u = new URL(input && input.url ? input.url : input, location.href);
+        return matches(u.hostname, CFG.SITES) && u.searchParams.get('action') === 'p21_ab_config';
+      } catch (_) { return false; }
+    };
+    const realFetch = window.fetch;
+    window.fetch = function fetch(input) {
+      if (isWallConfig(input)) {
+        report('adblock-wall');
+        return Promise.resolve(new Response('{"on":0}', { status: 200, headers: { 'content-type': 'application/json' } }));
+      }
+      return realFetch.apply(this, arguments);
+    };
+    // The page also carries its own copy of the settings, with a "force" switch that would
+    // ignore the server's answer.
+    let wallSettings;
+    try {
+      Object.defineProperty(window, 'P21G', {
+        configurable: true, enumerable: true,
+        get() { return wallSettings; },
+        set(v) { wallSettings = v && typeof v === 'object' ? Object.assign({}, v, { on: 0, force: 0 }) : v; }
+      });
+    } catch (_) {}
+  }
 })();

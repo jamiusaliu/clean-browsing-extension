@@ -109,3 +109,35 @@ test('each world gets its own settings file, and the copy matches the source', (
 test('every site and player is on the allowlist', () => {
   for (const d of [...CFG.SITES, ...CFG.PLAYERS]) assert.ok(CFG.ALLOWED.includes(d), d);
 });
+
+test('the OK.ru player can load its own code and pictures', () => {
+  for (const [url, type] of [['https://st-ok.cdn-vk.ru/res/js/player.js', 'script'], ['https://iv.okcdn.ru/videoPreview?id=1', 'image']]) {
+    assert.notEqual(evaluate(all, { url, type, initiator: 'https://ok.ru' }).action, 'block', url);
+  }
+  assert.equal(evaluate(all, { url: 'https://top-fwz1.mail.ru/js/code.js', type: 'script', initiator: 'https://ok.ru' }).action, 'block', 'its tracker stays blocked');
+});
+
+test('donghuastream.org is protected: its pop-up network is blocked, its players are not', () => {
+  const page = 'https://donghuastream.org/some-episode/';
+  const v = (url, type) => evaluate(all, { url, type, initiator: page }).action;
+  // Pop-up and ad hosts measured on Dec 25, 2026.
+  for (const h of ['fedoq.com', 'dd133.com', 'a-zzz.com', 'aqle3.com', 'chagnougroalry.net', 'my.rtmark.net', 'pagead2.googlesyndication.com']) {
+    assert.equal(v(`https://${h}/x.js`, 'script'), 'block', h);
+  }
+  for (const u of ['https://geo.dailymotion.com/player/x19jsm.html?video=1', 'https://rumble.com/embed/v7ibix6/', 'https://ok.ru/videoembed/1', 'https://play.streamplay.co.in/embed/abc']) {
+    assert.notEqual(v(u, 'sub_frame'), 'block', u);
+  }
+  assert.ok(evaluate(all, { url: page, type: 'main_frame', initiator: '' }).headers.length, 'gets the policy header');
+});
+
+test('packed "data:" scripts are allowed on donghuastream.org only, which ships its own code that way', () => {
+  const scriptSrc = (url) => {
+    const found = evaluate(all, { url, type: 'main_frame', initiator: '' }).headers.flatMap((h) => h.responseHeaders);
+    assert.equal(found.length, 1, 'one policy header for ' + url);
+    return found[0].value.split(';').find((d) => d.trim().startsWith('script-src'));
+  };
+  assert.match(scriptSrc('https://donghuastream.org/'), / data:/);
+  assert.doesNotMatch(scriptSrc('https://donghuastream.org/'), /unsafe-eval/);
+  assert.doesNotMatch(scriptSrc('https://luciferdonghua.in/'), / data:/);
+  assert.doesNotMatch(scriptSrc('https://misterdonghua.com/'), / data:/);
+});

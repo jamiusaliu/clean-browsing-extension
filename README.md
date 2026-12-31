@@ -12,7 +12,7 @@ protects, it stops:
 The video players keep working, and the extension adds its own fullscreen button under the
 player so you never have to tap through the player's controls.
 
-It starts with `luciferdonghua.in` (and `misterdonghua.com`) and their five video servers.
+It covers `luciferdonghua.in`, `misterdonghua.com` and `donghuastream.org`, and their video servers.
 
 ## Install (on your computer)
 

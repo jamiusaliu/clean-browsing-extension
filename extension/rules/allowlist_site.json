@@ -8,11 +8,13 @@
     "condition": {
       "initiatorDomains": [
         "luciferdonghua.in",
-        "misterdonghua.com"
+        "misterdonghua.com",
+        "donghuastream.org"
       ],
       "excludedRequestDomains": [
         "luciferdonghua.in",
         "misterdonghua.com",
+        "donghuastream.org",
         "dailymotion.com",
         "dmcdn.net",
         "dmxleo.com",
@@ -21,8 +23,11 @@
         "ok.ru",
         "mycdn.me",
         "vkuser.net",
+        "okcdn.ru",
+        "cdn-vk.ru",
         "yurn.online",
         "luplaylu.com",
+        "streamplay.co.in",
         "archive.org",
         "fonts.googleapis.com",
         "fonts.gstatic.com",
@@ -60,11 +65,13 @@
         "rumble.com",
         "ok.ru",
         "yurn.online",
-        "luplaylu.com"
+        "luplaylu.com",
+        "streamplay.co.in"
       ],
       "excludedRequestDomains": [
         "luciferdonghua.in",
         "misterdonghua.com",
+        "donghuastream.org",
         "dailymotion.com",
         "dmcdn.net",
         "dmxleo.com",
@@ -73,8 +80,11 @@
         "ok.ru",
         "mycdn.me",
         "vkuser.net",
+        "okcdn.ru",
+        "cdn-vk.ru",
         "yurn.online",
         "luplaylu.com",
+        "streamplay.co.in",
         "archive.org",
         "fonts.googleapis.com",
         "fonts.gstatic.com",
