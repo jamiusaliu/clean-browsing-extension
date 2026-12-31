@@ -41,12 +41,16 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && inputs.live
     runs-on: ubuntu-24.04  # Playwright 1.57 has no browser build for 26.04 yet
     needs: unit
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, phone]  # side by side; each job measures without and with the extension
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm install
       - run: npx playwright install --with-deps chromium
-      - run: CBE_REAL_EXTENSION=1 node tests/run-live.mjs --rounds 0,4 --seconds 45
+      - run: CBE_REAL_EXTENSION=1 node tests/run-live.mjs --rounds 0,4 --profiles ${{ matrix.profile }} --seconds 45
       - uses: actions/upload-artifact@v4
-        with: { name: live-results, path: results/live-* }
+        with: { name: 'live-results-${{ matrix.profile }}', path: results/live-* }
